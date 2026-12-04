@@ -207,6 +207,9 @@ async function showDashboard(user) {
   document.getElementById('adminDashboard').classList.toggle(
     'hidden',
     !adminRecord
+    if (adminRecord) {
+  loadRegisteredMembers();
+}
   );
   const { data: profile, error } = await supabase
     .from('profiles')
@@ -219,6 +222,23 @@ async function showDashboard(user) {
 
   document.getElementById('userEmail').textContent =
     'Logged in as: ' + (profile?.email || user.email);
+  async function loadRegisteredMembers() {
+  const { data: members, error } = await supabase
+    .from('profiles')
+    .select('full_name, email, created_at')
+    .order('created_at', { ascending: false });
+
+  const container = document.getElementById('adminMembers');
+
+  if (error) {
+    container.textContent = 'Unable to load members.';
+    return;
+  }
+
+  container.innerHTML = members.map(member => `
+    <p>${member.full_name || 'Member'} - ${member.email}</p>
+  `).join('');
+}
   document.getElementById('userCreatedAt').textContent =
   'Account created: ' + new Date(user.created_at).toLocaleDateString();
 }
